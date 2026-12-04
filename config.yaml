@@ -1,12 +1,10 @@
-# Settings for classify.py. Change the prompt here, not in the code.
-
-model: "gemini-3.5-flash-lite"   # use the model name that worked in your API test
-prompt_version: "v1"        # bump to v2, v3... every time you change the prompt
+model: "gemini-3.5-flash-lite"   
+prompt_version: "v2"        
 database: "results.db"
-delay_seconds: 2            # pause between calls (free tiers have rate limits)
+delay_seconds: 13           # conservative spacing for accounts limited to 5 requests/minute
 max_retries: 5
 
-# Column names in your CSV
+# Column names in CSV
 columns:
   id: "id"
   text: "Review"
@@ -14,20 +12,20 @@ columns:
   thumbsup: "Total_thumbsup"
   submitted: "Time_submitted"
 
-# One primary theme per review. Edit these to match your labeling codebook.
+# One primary theme per review.
 categories:
-  app_bug: "Playback stops, pauses or skips by itself; app crashes, freezes or is slow; player bar, controls or widget disappear or stop working, especially after an update"
+  app_bug: "Playback stops, pauses or skips unexpectedly; crashes, freezes, slowness; broken or missing player controls; saved playlists or library disappearing unexpectedly, especially after an update; notifications triggering randomly"
   ads: "Too many or too loud ads, ad-free window not honored, ads on a premium account"
-  free_tier_limits: "Free-plan restrictions: shuffle-only play, skip limits, cannot pick a specific song without premium"
-  offline_downloads: "Downloads disappearing or not playing, offline mode failing, false 'no internet' errors, mobile data use despite downloads"
+  free_tier_limits: "Restrictions attributed to the free or non-premium plan: shuffle-only play, skip limits, unable to choose specific songs without premium; do not infer this just from a playback or download failure"
+  offline_downloads: "Downloaded songs disappearing or failing to play, offline mode failing, false 'no internet' errors, mobile data use despite downloads; not regular saved playlists disappearing"
   login_account: "Login loops, forced logouts, hacked or locked accounts"
   billing_subscription: "Unwanted charges, cannot cancel, payment methods, price or value complaints"
-  feature_request: "Asks for a feature or a removed feature to return (lyrics, queue, sorting, equalizer, previews, hi-fi)"
+  feature_request: "Explicit request or wish for a feature, including one within an otherwise positive review, or a removed feature to return (lyrics, queue, sorting, equalizer, previews, hi-fi, voice controls)"
   content_catalog: "Missing, disabled or unavailable songs, artists or podcasts"
   recs_autoplay: "Songs auto-added to playlists, repetitive recommendations, unwanted autoplay"
   ui_ux: "Navigation, layout or design complaints that are not bugs"
   company_policy: "Complaints about company decisions or content stance, not the product itself"
-  praise_no_issue: "Positive, with no problem mentioned (including praise for the music selection)"
+  praise_no_issue: "Positive review with neither a meaningful complaint nor a specific requested feature (including praise for the music selection)"
   other: "Anything that fits no other theme, including vague complaints"
 
 severity_scale: |
@@ -38,11 +36,16 @@ severity_scale: |
   4 = badly broken, user is considering leaving
   5 = user cannot use the product, or lost money or account access
 
-# Decision rules for tricky cases. Add yours from notes.md.
+# Decision rules for tricky cases. Add from notes.md.
 rules:
   - "Judge from the review text, not the star rating. A 5-star review can still describe a problem."
-  - "If a review has praise and a complaint, label the complaint."
-  - "If several problems appear, choose the one the user emphasizes most or that made them want to leave as primary_theme, and the next most important as secondary_theme."
+  - "When a review praises the app but also describes a specific problem or feature request, do not automatically choose praise_no_issue; judge the actionable content."
+  - "For several distinct issues, choose the issue emphasized most, most consequential to the user, or cited as the reason for leaving as primary_theme; use secondary_theme for the next most important. Do not mechanically choose the first or last issue."
   - "A wrong song playing: if the user is on the free plan or mentions needing premium, use free_tier_limits. If they are premium or it started after an update, use app_bug."
-  - "Controls, player bar or widget that disappear or stop working are app_bug, not ui_ux."
+  - "Controls, player bar or widget that disappear or stop working are app_bug, not ui_ux. Randomly firing navigation or drive notifications are also app_bug."
+  - "Saved playlists disappearing after an update are app_bug (saved-library or data-loss malfunction), not offline_downloads, unless the review explicitly says downloaded content disappeared."
+  - "If downloaded songs fail to play or downloads disappear, prefer offline_downloads over free_tier_limits unless the user explicitly attributes the problem to free-plan restrictions."
+  - "A specific request for a new or restored capability is feature_request, even if written as a small wish alongside praise. A mere compliment about existing content is not content_catalog."
+  - "For reviews combining a feature request and a nonfunctional or unattractive UI, choose the primary issue based on emphasis and impact; record the other as secondary_theme."
+  - "Minor but specific usability complaints can be ui_ux even in an otherwise positive review; vague positivity without an actionable complaint is praise_no_issue."
   - "praise_no_issue always has severity 0. Any other theme has severity 1 to 5."
