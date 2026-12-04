@@ -90,3 +90,40 @@ Prompt v2 did not demonstrate an improvement in primary-theme classification ove
 V1 is provisionally preferred, pending evaluation on an independent dataset.
 
 **Next step:** Compare both prompts using a fresh human-labeled evaluation set that was not used during prompt development.
+
+## Experiment 3 — Independent Validation
+
+### Objective
+Compare prompts v1 and v2 on 50 previously unseen, manually labeled Spotify reviews to assess generalization beyond the development dataset.
+
+### Methodology
+- 50 new reviews sampled without overlap with the development set.
+- Human labels reviewed and finalized before model evaluation.
+- Both prompts evaluated against identical reviews and reference labels.
+- No prompt modifications during validation.
+
+### Results
+
+| Metric | V1 | V2 |
+|---|---:|---:|
+| Exact theme accuracy | 92% | 96% |
+| Lenient theme accuracy | 96% | 98% |
+| Cohen's kappa | 0.90 | 0.95 |
+| Exact severity agreement | 68% | 72% |
+| Severity within ±1 | 98% | 100% |
+| Mean severity error | 0.34 | 0.28 |
+
+### Findings
+- Both prompts performed better on the validation set than on the development set.
+- V2 outperformed v1 across all validation metrics.
+- Both versions achieved 88% exact theme agreement when results from the 100 labeled reviews were combined.
+- The observed differences are small given the sample size.
+
+### Decision
+Select **v2** as the provisional final configuration for full-dataset classification, based on its stronger validation performance and slightly better severity estimates.
+
+### Limitations
+The validation set has now been used for model selection and should not be treated as an untouched final test set. Results from 50 reviews provide limited precision and may not represent the full review population.
+
+### Next Step
+Classify the complete 500-review sample using prompt v2 and analyze recurring issues, severity distributions, and product improvement priorities.
