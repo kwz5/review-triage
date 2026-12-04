@@ -60,4 +60,33 @@ The results provide a promising development baseline, but further validation is 
 ### Next Experiment
 **Prompt v2 — Refined Category Definitions and Decision Rules**
 
-Status: Not yet evaluated.
+## Experiment 2 — Refined Prompt (v2)
+
+**Model:** gemini-3.5-flash-lite  
+**Dataset:** Same 50 corrected human-labeled reviews  
+**Changes:** Refined category definitions and primary-theme selection rules.
+
+### Results
+
+| Metric | V1 | V2 |
+|---|---:|---:|
+| Exact theme accuracy | 84% | 80% |
+| Lenient theme accuracy | 92% | 92% |
+| Cohen's kappa | 0.81 | 0.76 |
+| Exact severity accuracy | 58% | 58% |
+| Severity within ±1 | 90% | 92% |
+| Mean severity error | 0.54 | 0.50 |
+
+### Observations
+- Primary-theme accuracy decreased by 4 percentage points.
+- Severity predictions improved marginally.
+- Six of the ten primary-theme mismatches included the human label as a secondary theme.
+- Ambiguity remains in reviews containing multiple complaints.
+- Some disagreements indicate inconsistencies or ambiguities in the human labeling codebook.
+
+### Conclusion
+Prompt v2 did not demonstrate an improvement in primary-theme classification over v1.
+
+V1 is provisionally preferred, pending evaluation on an independent dataset.
+
+**Next step:** Compare both prompts using a fresh human-labeled evaluation set that was not used during prompt development.
